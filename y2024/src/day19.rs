@@ -7,11 +7,10 @@ fn count_possible<'a>(
     line: &'a str,
     cache: &mut BTreeMap<&'a str, usize>,
 ) -> usize {
-    if let Some(count) = cache.get(line) {
-        if !options.contains(&line) {
+    if let Some(count) = cache.get(line)
+        && !options.contains(&line) {
             return *count;
         }
-    }
     if line.is_empty() {
         return 1;
     }

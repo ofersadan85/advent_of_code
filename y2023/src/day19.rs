@@ -1,5 +1,5 @@
 use advent_of_code_macros::aoc_tests;
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use std::{
     cmp::Ordering,
     collections::{HashMap, HashSet},
@@ -222,7 +222,7 @@ impl RuleSet {
             if self
                 .rules
                 .last()
-                .map_or(false, |rule| rule.target == self.final_target)
+                .is_some_and(|rule| rule.target == self.final_target)
             {
                 self.rules.pop();
                 changed = true;
@@ -245,15 +245,15 @@ impl RuleSet {
         for rule in &self.rules {
             last_ranges = rule.eval_range_for_field(part);
         }
-        if let Some((start, end)) = last_ranges {
-            if let Some(last_rule) = self.rules.last() {
-                match last_rule.field {
-                    Field::X => part.x.insert((start, end), last_rule.target.clone()),
-                    Field::M => part.m.insert((start, end), last_rule.target.clone()),
-                    Field::A => part.a.insert((start, end), last_rule.target.clone()),
-                    Field::S => part.s.insert((start, end), last_rule.target.clone()),
-                };
-            }
+        if let Some((start, end)) = last_ranges
+            && let Some(last_rule) = self.rules.last()
+        {
+            match last_rule.field {
+                Field::X => part.x.insert((start, end), last_rule.target.clone()),
+                Field::M => part.m.insert((start, end), last_rule.target.clone()),
+                Field::A => part.a.insert((start, end), last_rule.target.clone()),
+                Field::S => part.s.insert((start, end), last_rule.target.clone()),
+            };
         }
     }
 }
@@ -294,7 +294,7 @@ fn prune_all_rule_sets(machine: &mut AllRules) {
     let mut changed = true;
     while changed {
         for (key, value) in machine.iter() {
-            eprintln!("RuleSet {}: {:?}", key, value);
+            eprintln!("RuleSet {key}: {value:?}");
         }
         eprintln!(
             "*************************** PRUNING FROM {} ***************************",
@@ -335,7 +335,7 @@ fn prune_all_rule_sets(machine: &mut AllRules) {
                 for rule in &mut rule.rules {
                     if rule.target == key {
                         eprintln!("Updating rule target from {} to {}", rule.target, target);
-                        rule.target = target.clone();
+                        rule.target.clone_from(&target);
                     }
                 }
                 if rule.final_target == key {
@@ -343,7 +343,7 @@ fn prune_all_rule_sets(machine: &mut AllRules) {
                         "Updating rule final target from {} to {}",
                         rule.final_target, target
                     );
-                    rule.final_target = target.clone();
+                    rule.final_target.clone_from(&target);
                 }
             }
             to_remove.push(key);

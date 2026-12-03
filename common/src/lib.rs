@@ -41,8 +41,8 @@ pub trait Solver<'a> {
             .components()
             .position(|c| c.as_os_str() == "src")
             .unwrap_or(0);
-        let path = path.components().skip(src_index).collect();
-        path
+        
+        path.components().skip(src_index).collect()
     }
 
     /// Reads the entire input file and returns its content as a `String`.
@@ -114,8 +114,8 @@ pub trait Solver2<'a> {
             .components()
             .position(|c| c.as_os_str() == "src")
             .unwrap_or(0);
-        let path = path.components().skip(src_index).collect();
-        path
+        
+        path.components().skip(src_index).collect()
     }
 
     /// Reads the entire input file and returns its content as a `String`.

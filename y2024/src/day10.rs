@@ -14,12 +14,11 @@ fn count_paths(grid: &Grid, unique: bool) -> usize {
                 .iter()
                 .flat_map(|c| grid.neighbors_orthogonal(&c.as_point()))
                 .filter_map(|c| {
-                    if let Some(cell) = c {
-                        if cell.data == step {
-                            return c;
-                        }
+                    if c.is_some_and(|c| c.data == step) {
+                        c
+                    } else {
+                        None
                     }
-                    None
                 })
                 .collect();
         }

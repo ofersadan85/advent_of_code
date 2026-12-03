@@ -93,8 +93,8 @@ fn max_energize(grid: &Grid<CellData>) -> usize {
 fn energize(grid: &mut Grid<CellData>, point: &Point, dir: Direction) -> usize {
     let mut to_visit = vec![(*point, dir)];
     while let Some((point, direction)) = to_visit.pop() {
-        if let Some(cell) = grid.get_mut(&point) {
-            if cell.data.directions.insert(direction) {
+        if let Some(cell) = grid.get_mut(&point)
+            && cell.data.directions.insert(direction) {
                 let (new_dir1, new_dir2) = cell.data.mirror.reflect(direction);
                 to_visit.push((
                     (point.x() + new_dir1.x(), point.y() + new_dir1.y()).as_point(),
@@ -107,7 +107,6 @@ fn energize(grid: &mut Grid<CellData>, point: &Point, dir: Direction) -> usize {
                     ));
                 }
             }
-        }
     }
     grid.cells
         .values()

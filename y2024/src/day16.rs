@@ -139,13 +139,7 @@ fn calculate_paths(maze: &mut Maze) {
         cell.data.paths.insert(start_path);
         to_visit.push(cell.clone());
     }
-    while let Some(cell) = to_visit.pop().and_then(|cell| {
-        if cell.data.state == State::Empty {
-            Some(cell)
-        } else {
-            None
-        }
-    }) {
+    while let Some(cell) = to_visit.pop().filter(|cell| cell.data.state == State::Empty) {
         for existing_path in cell.data.paths {
             let next_points: Vec<Point> = existing_path
                 .next_points()

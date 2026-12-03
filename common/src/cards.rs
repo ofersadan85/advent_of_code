@@ -350,7 +350,8 @@ impl Hand5 {
             .rev()
             .take(5)
             .collect_vec();
-        let hand_type = match *sorted_vec.as_slice() {
+        
+        match *sorted_vec.as_slice() {
             [(c, 5)] => FiveOfAKind(*c),
             [(c1, 4), c2] => FourOfAKind(*c1, *c2.0),
             [(c1, 3), (c2, 2)] => FullHouse(*c1, *c2),
@@ -359,8 +360,7 @@ impl Hand5 {
             [(c1, 2), c2, c3, c4] => Pair(*c1, *c2.0, *c3.0, *c4.0),
             [c1, c2, c3, c4, c5] => HighCard(*c1.0, *c2.0, *c3.0, *c4.0, *c5.0),
             _ => unreachable!("Invalid hand"),
-        };
-        hand_type
+        }
     }
 
     #[must_use]
