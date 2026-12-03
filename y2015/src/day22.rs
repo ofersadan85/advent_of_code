@@ -47,10 +47,10 @@ impl Iterator for SpellListGenerator {
 fn game_spell_combos(boss: &Boss, player: &Player, difficulty: GameDifficulty) -> u32 {
     let mut lowest_mana_use = u32::MAX;
     let mut max_length = usize::MAX;
-    let mut gen = SpellListGenerator::default();
+    let mut generator = SpellListGenerator::default();
     loop {
         let mut game = Game::new(*boss, player.clone(), 0, difficulty);
-        let spells: Vec<_> = gen
+        let spells: Vec<_> = generator
             .next()
             .expect("Generator always yields `Some`")
             .iter()
@@ -84,27 +84,27 @@ mod tests {
 
     #[test]
     fn test_iter() {
-        let mut gen = SpellListGenerator::default();
+        let mut generator = SpellListGenerator::default();
         let opt: &[Spell; 5] = &SPELL_OPTIONS;
-        assert_eq!(gen.next().unwrap(), [opt[0]]);
-        assert_eq!(gen.next().unwrap(), [opt[1]]);
-        assert_eq!(gen.next().unwrap(), [opt[2]]);
-        assert_eq!(gen.next().unwrap(), [opt[3]]);
-        assert_eq!(gen.next().unwrap(), [opt[4]]);
-        assert_eq!(gen.next().unwrap(), [opt[0], opt[0]], "00");
-        assert_eq!(gen.next().unwrap(), [opt[1], opt[0]], "10");
-        assert_eq!(gen.next().unwrap(), [opt[2], opt[0]], "20");
-        assert_eq!(gen.next().unwrap(), [opt[3], opt[0]], "30");
-        assert_eq!(gen.next().unwrap(), [opt[4], opt[0]], "40");
-        assert_eq!(gen.next().unwrap(), [opt[0], opt[1]], "01");
-        assert_eq!(gen.next().unwrap(), [opt[1], opt[1]], "11");
-        assert_eq!(gen.next().unwrap(), [opt[2], opt[1]], "21");
-        assert_eq!(gen.next().unwrap(), [opt[3], opt[1]], "31");
-        assert_eq!(gen.next().unwrap(), [opt[4], opt[1]], "41");
+        assert_eq!(generator.next().unwrap(), [opt[0]]);
+        assert_eq!(generator.next().unwrap(), [opt[1]]);
+        assert_eq!(generator.next().unwrap(), [opt[2]]);
+        assert_eq!(generator.next().unwrap(), [opt[3]]);
+        assert_eq!(generator.next().unwrap(), [opt[4]]);
+        assert_eq!(generator.next().unwrap(), [opt[0], opt[0]], "00");
+        assert_eq!(generator.next().unwrap(), [opt[1], opt[0]], "10");
+        assert_eq!(generator.next().unwrap(), [opt[2], opt[0]], "20");
+        assert_eq!(generator.next().unwrap(), [opt[3], opt[0]], "30");
+        assert_eq!(generator.next().unwrap(), [opt[4], opt[0]], "40");
+        assert_eq!(generator.next().unwrap(), [opt[0], opt[1]], "01");
+        assert_eq!(generator.next().unwrap(), [opt[1], opt[1]], "11");
+        assert_eq!(generator.next().unwrap(), [opt[2], opt[1]], "21");
+        assert_eq!(generator.next().unwrap(), [opt[3], opt[1]], "31");
+        assert_eq!(generator.next().unwrap(), [opt[4], opt[1]], "41");
 
-        let mut gen = SpellListGenerator::default();
-        assert_eq!(gen.nth(29).unwrap(), [opt[4], opt[4]], "44");
-        assert_eq!(gen.next().unwrap(), [opt[0], opt[0], opt[0]], "000");
+        let mut generator = SpellListGenerator::default();
+        assert_eq!(generator.nth(29).unwrap(), [opt[4], opt[4]], "44");
+        assert_eq!(generator.next().unwrap(), [opt[0], opt[0], opt[0]], "000");
     }
 
     #[test]

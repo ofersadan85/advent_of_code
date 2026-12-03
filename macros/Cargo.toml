@@ -1,15 +1,16 @@
 [package]
 name = "advent_of_code_macros"
-version = "0.1.0"
-edition = "2024"
 description = "Common helpers for solutions to adventofcode.com in Rust"
-authors = ["Ofer Sadan <ofersadan85@gmail.com>"]
-readme = "../README.md"
-repository = "https://github.com/ofersadan85/advent_of_code"
-publish = false
-categories = ["advent-of-code", "puzzle", "challenge"]
-keywords = ["advent-of-code", "puzzle", "challenge"]
-license-file = "../LICENSE"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+license-file.workspace = true
+readme.workspace = true
+publish.workspace = true
 
 [lib]
 proc-macro = true

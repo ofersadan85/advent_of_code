@@ -1,6 +1,11 @@
 use advent_of_code_macros::aoc_tests;
 use anyhow::{anyhow, Context, Result};
-use std::{cmp::Ordering, collections::HashMap, iter::once, str::FromStr};
+use std::{
+    cmp::Ordering,
+    collections::{HashMap, HashSet},
+    iter::once,
+    str::FromStr,
+};
 
 pub const EXAMPLE_RULE_LINE: &str = "ex{x>10:one,m<20:two,a>30:R,A}";
 pub const EXAMPLE_PART_LINE: &str = "{x=787,m=2655,a=1222,s=2876}";
@@ -210,6 +215,22 @@ pub struct RuleSet {
 }
 
 impl RuleSet {
+    fn prune(&mut self) -> bool {
+        let mut changed = true;
+        while changed {
+            changed = false;
+            if self
+                .rules
+                .last()
+                .map_or(false, |rule| rule.target == self.final_target)
+            {
+                self.rules.pop();
+                changed = true;
+            }
+        }
+        changed
+    }
+
     fn eval(&self, p: &Part) -> String {
         for rule in &self.rules {
             if rule.eval(p) {
@@ -255,6 +276,89 @@ fn parse_rule_set(s: &str) -> Result<(&str, RuleSet)> {
             final_target: final_target.to_string(),
         },
     ))
+}
+
+fn prune_all_rule_sets(machine: &mut AllRules) {
+    fn resolve_redirect<'a>(target: &'a str, redirects: &HashMap<&'a str, String>) -> String {
+        let mut current = target;
+        let mut seen = HashSet::new();
+        while let Some(next) = redirects.get(current) {
+            if !seen.insert(current) {
+                break;
+            }
+            current = next.as_str();
+        }
+        current.to_string()
+    }
+
+    let mut changed = true;
+    while changed {
+        for (key, value) in machine.iter() {
+            eprintln!("RuleSet {}: {:?}", key, value);
+        }
+        eprintln!(
+            "*************************** PRUNING FROM {} ***************************",
+            machine.len()
+        );
+
+        changed = false;
+
+        for rule_set in machine.values_mut() {
+            if rule_set.prune() {
+                changed = true;
+            }
+        }
+
+        let empty_rules: HashMap<_, _> = machine
+            .iter()
+            .filter_map(|(&key, r)| {
+                if r.rules.is_empty() {
+                    Some((key, r.final_target.clone()))
+                } else {
+                    None
+                }
+            })
+            .collect();
+
+        let mut replacements: Vec<(&str, String)> = empty_rules
+            .iter()
+            .map(|(&key, target)| (key, resolve_redirect(target.as_str(), &empty_rules)))
+            .collect();
+        replacements.sort_by_key(|(key, _)| *key);
+
+        let mut to_remove = vec![];
+        for (key, target) in replacements {
+            if key == target {
+                continue;
+            }
+            for rule in machine.values_mut() {
+                for rule in &mut rule.rules {
+                    if rule.target == key {
+                        eprintln!("Updating rule target from {} to {}", rule.target, target);
+                        rule.target = target.clone();
+                    }
+                }
+                if rule.final_target == key {
+                    eprintln!(
+                        "Updating rule final target from {} to {}",
+                        rule.final_target, target
+                    );
+                    rule.final_target = target.clone();
+                }
+            }
+            to_remove.push(key);
+            changed = true;
+        }
+
+        for key in to_remove {
+            machine.remove(key);
+        }
+
+        eprintln!(
+            "*************************** PRUNED: {} ***************************",
+            machine.len()
+        );
+    }
 }
 
 fn parse_input(input: &str) -> Result<(AllRules<'_>, Vec<Part>)> {
@@ -324,9 +428,10 @@ where
 #[aoc_tests]
 mod tests {
     #[test]
-    #[ignore = "Too slow, need to debug"]
+    // #[ignore = "Too slow, need to debug"]
     fn part2_example() {
-        let (machine, _) = parse_input(EXAMPLE_FULL).unwrap();
+        let (mut machine, _) = parse_input(EXAMPLE_FULL).unwrap();
+        prune_all_rule_sets(&mut machine);
         let total_accepted = machine_process_ranges(&machine);
         assert_eq!(total_accepted, 167409079868000);
     }

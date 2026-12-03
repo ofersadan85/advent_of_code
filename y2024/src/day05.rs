@@ -68,7 +68,7 @@ fn fix_order(update: &[usize], rules: &[Rule]) -> Vec<usize> {
     }
     frequency_map
         .iter()
-        .sorted_unstable_by_key(|(_, &v)| v)
+        .sorted_unstable_by_key(|(_, v)| *v)
         .map(|(k, _)| *k)
         .collect()
 }

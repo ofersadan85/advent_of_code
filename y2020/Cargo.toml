@@ -1,27 +1,28 @@
 [package]
 name = "advent_of_code_2020"
-version = "0.1.0"
-edition = "2021"
-description = "2022 solutions to adventofcode.com in Rust"
-authors = ["Ofer Sadan <ofersadan85@gmail.com>"]
-readme = "../README.md"
-repository = "https://github.com/ofersadan85/advent_of_code"
-publish = false
-categories = ["advent-of-code", "puzzle", "challenge"]
-keywords = ["advent-of-code", "puzzle", "challenge"]
-license-file = "../LICENSE"
+description = "2020 solutions to adventofcode.com in Rust"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+license-file.workspace = true
+readme.workspace = true
+publish.workspace = true
 
 [dependencies]
-advent_of_code_common = { workspace = true }
-advent_of_code_macros = { workspace = true }
-anyhow = { workspace = true }
-itertools = { workspace = true }
-regex = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-seq-macro = { workspace = true }
-test-log = { workspace = true }
-tracing = { workspace = true }
+advent_of_code_common.workspace = true
+advent_of_code_macros.workspace = true
+anyhow.workspace = true
+itertools.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+seq-macro.workspace = true
+test-log.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true

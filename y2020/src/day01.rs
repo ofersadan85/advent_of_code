@@ -15,15 +15,13 @@ fn input(example: bool) -> Vec<usize> {
 }
 
 fn part_1(data: &[usize]) -> usize {
-    let (a, b) = iproduct!(data, data)
-        .find(|(&a, &b)| a + b == 2020)
-        .unwrap();
+    let (a, b) = iproduct!(data, data).find(|&(a, b)| a + b == 2020).unwrap();
     a * b
 }
 
 fn part_2(data: &[usize]) -> usize {
     let (a, b, c) = iproduct!(data, data, data)
-        .find(|(&a, &b, &c)| a + b + c == 2020)
+        .find(|&(a, b, c)| a + b + c == 2020)
         .unwrap();
     a * b * c
 }

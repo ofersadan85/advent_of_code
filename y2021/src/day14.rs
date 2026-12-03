@@ -1,5 +1,5 @@
 use advent_of_code_common::file::split_lines_trim;
-use itertools::{iproduct, Itertools};
+use itertools::{Itertools, iproduct};
 use std::collections::HashMap;
 
 type CharPair = (char, char);
@@ -59,7 +59,7 @@ fn apply_rules(pairs: &mut PairCounter, rules: &ChainRules) {
 
 fn count_chars(pairs: &PairCounter, edges: CharPair) -> i64 {
     let mut result: HashMap<char, i64> = HashMap::new();
-    for ((char1, char2), count) in pairs.iter().filter(|(_, &v)| v > 0) {
+    for ((char1, char2), count) in pairs.iter().filter(|(_, v)| **v > 0) {
         result
             .entry(*char1)
             .and_modify(|v| *v += count)
@@ -74,7 +74,7 @@ fn count_chars(pairs: &PairCounter, edges: CharPair) -> i64 {
 
     let (min, max) = result
         .iter()
-        .minmax_by_key(|(_, &v)| v)
+        .minmax_by_key(|(_, v)| *v)
         .into_option()
         .unwrap();
     (max.1 - min.1) / 2

@@ -11,8 +11,21 @@ members = [
     "y2023",
     "y2024",
     "y2025",
+    "y2026",
     "everybody",
 ]
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Ofer Sadan <ofersadan85@gmail.com>"]
+edition = "2024"
+homepage = "https://github.com/ofersadan85/advent_of_code"
+repository = "https://github.com/ofersadan85/advent_of_code"
+keywords = ["advent-of-code", "puzzle", "challenge"]
+categories = ["advent-of-code", "puzzle", "challenge"]
+license-file = "LICENSE"
+readme = "README.md"
+publish = false
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
