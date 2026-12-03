@@ -78,7 +78,7 @@ impl Energy for Moon {
 }
 
 fn physics_step(moons: &mut [Moon]) {
-    for (i, j) in (0..moons.len()).tuple_combinations() {
+    for [i, j] in (0..moons.len()).array_combinations() {
         let (slice_a, slice_b) = moons.split_at_mut(j);
         let moon_a = &mut slice_a[i];
         let moon_b = &mut slice_b[0];

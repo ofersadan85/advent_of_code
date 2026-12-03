@@ -52,13 +52,13 @@ fn count_unique_anti_nodes(mut grid: Grid<CellData>, ignore_distance: bool) -> u
         .filter(|cell| cell != &'.')
         .collect();
     for state in states {
-        let combos: Vec<(Point, Point)> = grid
+        let combos: Vec<[Point; 2]> = grid
             .values()
             .filter(|cell| cell.data.state == state)
             .map(Coords::as_point)
-            .tuple_combinations()
+            .array_combinations()
             .collect();
-        for (p1, p2) in &combos {
+        for [p1, p2] in &combos {
             tag_anti_nodes(&mut grid, p1, p2, ignore_distance);
         }
     }

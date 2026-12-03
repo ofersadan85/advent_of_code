@@ -17,8 +17,8 @@ impl Solver<'_> for Part1 {
     fn solve(&self, input: &str) -> Self::Output {
         parse_points(input)
             .iter()
-            .tuple_combinations()
-            .map(|(a, b)| area(a, b))
+            .array_combinations()
+            .map(|[a, b]| area(a, b))
             .max()
             .unwrap_or(0)
     }
@@ -36,8 +36,8 @@ impl Solver<'_> for Part2 {
         let points = parse_points(input);
         points
             .iter()
-            .tuple_combinations()
-            .map(|(a, b)| (a, b, area(a, b)))
+            .array_combinations()
+            .map(|[a, b]| (a, b, area(a, b)))
             .sorted_by_key(|(_, _, area)| *area)
             .rev()
             .find(|(a, b, _)| {

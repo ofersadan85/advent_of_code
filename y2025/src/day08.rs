@@ -68,7 +68,7 @@ impl Connection {
 
 fn sorted_connections(cubes: &[Position]) -> Vec<Connection> {
     let mut connections = Vec::new();
-    for (a, b) in cubes.iter().tuple_combinations() {
+    for [a, b] in cubes.iter().array_combinations() {
         connections.push(Connection {
             cubes: (a.clone(), b.clone()),
             distance: a.euclidean_distance(b),

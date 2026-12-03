@@ -135,8 +135,8 @@ impl Space {
     fn pairs_of_galaxies(&self) -> impl Iterator<Item = ((usize, usize), (usize, usize))> + '_ {
         self.galaxies
             .iter()
-            .tuple_combinations()
-            .map(|(&(x1, y1), &(x2, y2))| {
+            .array_combinations()
+            .map(|[&(x1, y1), &(x2, y2)]| {
                 if x1 < x2 {
                     ((x1, y1), (x2, y2))
                 } else {
