@@ -2,7 +2,7 @@ use advent_of_code_common::file::lines_as_digits_radix;
 use advent_of_code_common::v2::{get_neighbors, V2};
 use anyhow::{anyhow, Context, Result};
 use itertools::iproduct;
-use std::collections::HashSet;
+use std::collections::VecDeque;
 use std::hash::Hash;
 
 const PATH: &str = "../inputs/2022/day12.txt";
@@ -39,7 +39,7 @@ impl Node {
             x,
             y,
             value,
-            distance: 100_000,
+            distance: usize::MAX,
         }
     }
 }
@@ -91,28 +91,29 @@ fn update_distances(data: &V2<Node>, end: &Node) -> V2<Node> {
     let (h, w) = (data.len(), data[0].len());
     data[end.y][end.x].distance = 0;
 
-    let mut visited = HashSet::new();
-    let mut visit_next = vec![(end.x, end.y)];
-
-    while let Some((current_x, current_y)) = visit_next.pop() {
-        if !visited.contains(&(current_x, current_y)) {
-            let current = data[current_y][current_x];
-            let next_neighbors: Vec<_> = get_neighbors(current_x, current_y, w, h, false)
-                .iter()
-                .filter(|&&(x, y)| data[y][x].value >= current.value - 1)
-                .copied()
-                .collect();
-            for (other_x, other_y) in &next_neighbors {
-                let other = data[*other_y][*other_x];
-                if other.distance > current.distance + 1 {
-                    data[*other_y][*other_x].distance = current.distance + 1;
-                }
+    // Every step costs one, so a FIFO queue discovers each cell at its shortest distance.
+    let mut visit_next = VecDeque::from([(end.x, end.y)]);
+    while let Some((current_x, current_y)) = visit_next.pop_front() {
+        let current = data[current_y][current_x];
+        for (x, y) in get_neighbors(current_x, current_y, w, h, false) {
+            let next = &mut data[y][x];
+            if next.distance == usize::MAX && next.value >= current.value - 1 {
+                next.distance = current.distance + 1;
+                visit_next.push_back((x, y));
             }
-            visit_next.extend(next_neighbors);
         }
-        visited.insert((current_x, current_y));
     }
     data
+}
+
+#[test]
+fn example_shortest_path_in_one_pass() {
+    // A stack follows the detour up the right column before the direct route.
+    let data: V2<Node> = (0..50)
+        .map(|y| vec![Node::new(0, y, 10), Node::new(1, y, 10)])
+        .collect();
+    let distances = update_distances(&data, &data[48][0]);
+    assert_eq!(distances[0][0].distance, 48);
 }
 
 #[test]
@@ -126,10 +127,7 @@ fn example_1() {
 #[test]
 fn task_1() {
     let mut maze = input(false).unwrap();
-    for _ in 0..47 {
-        // todo: No idea why this takes 47 iterations to get the right answer, but it works
-        maze.data = update_distances(&maze.data, &maze.start);
-    }
+    maze.data = update_distances(&maze.data, &maze.start);
     maze.end = maze.data[maze.end.y][maze.end.x];
     assert_eq!(maze.end.distance, 412);
 }
@@ -152,10 +150,7 @@ fn example_2() {
 #[test]
 fn task_2() {
     let mut maze = input(false).unwrap();
-    for _ in 0..47 {
-        // todo: No idea why this takes 47 iterations to get the right answer, but it works
-        maze.data = update_distances(&maze.data, &maze.start);
-    }
+    maze.data = update_distances(&maze.data, &maze.start);
     let closest = maze
         .data
         .iter()
