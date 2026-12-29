@@ -1,8 +1,11 @@
 use advent_of_code_macros::aoc_tests;
 use itertools::Itertools;
-use std::{collections::VecDeque, fmt::Display};
+use std::{
+    collections::{HashMap, VecDeque},
+    fmt::Display,
+};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Pixel {
     Empty,
     Moving,
@@ -35,6 +38,8 @@ enum Shape {
 }
 
 impl Shape {
+    const COUNT: usize = 5;
+
     fn from_int(i: usize) -> Self {
         match i {
             0 => Self::Row,
@@ -84,6 +89,7 @@ struct Game {
     board: VecDeque<Vec<Pixel>>,
     width: usize,
     shape_index: usize,
+    jet_index: usize,
     top_of_mover: usize,
 }
 
@@ -99,19 +105,22 @@ impl Display for Game {
 }
 
 impl Game {
+    const SPAWN_GAP: usize = 3;
+
     const fn new(width: usize) -> Self {
         Self {
             board: VecDeque::new(),
             width,
             shape_index: 0,
+            jet_index: 0,
             top_of_mover: 0,
         }
     }
 
     fn add_shape(&mut self) {
-        let mut shape = Shape::from_int(self.shape_index % 5).to_vec(self.width);
+        let mut shape = Shape::from_int(self.shape_index % Shape::COUNT).to_vec(self.width);
         self.shape_index += 1;
-        for _ in 0..3 {
+        for _ in 0..Self::SPAWN_GAP {
             self.board.push_front(vec![Pixel::Empty; self.width]);
         }
         while let Some(row) = shape.pop() {
@@ -205,38 +214,70 @@ impl Game {
         can_move
     }
 
-    fn game_loop(&mut self, directions: &str, shapes: usize) {
-        let mut chars = directions.chars().cycle();
-        for _ in 0..shapes {
-            self.add_shape();
-            loop {
-                match chars.next().unwrap_or(' ') {
-                    '<' => self.move_step(Direction::Left),
-                    '>' => self.move_step(Direction::Right),
-                    _ => false,
-                };
-                let moved = self.move_step(Direction::Down);
-                if !moved {
-                    break;
-                }
+    // Return how many rows of the previous tower were checked for collisions.
+    fn drop_shape(&mut self, jets: &[u8]) -> usize {
+        let height = self.board.len();
+        let mut bottom = height + Self::SPAWN_GAP;
+        self.add_shape();
+        loop {
+            let direction = match jets[self.jet_index] {
+                b'<' => Direction::Left,
+                b'>' => Direction::Right,
+                _ => panic!("Invalid jet"),
+            };
+            self.jet_index = (self.jet_index + 1) % jets.len();
+            self.move_step(direction);
+            if !self.move_step(Direction::Down) {
+                // The final downward move probes one row below the rock.
+                return (height + 1).saturating_sub(bottom);
             }
+            bottom -= 1;
         }
     }
 }
 
 fn play(directions: &str, shapes: usize) -> usize {
     let mut game = Game::new(7);
-    game.game_loop(directions, shapes);
+    let jets = directions.trim().as_bytes();
+    for _ in 0..shapes {
+        game.drop_shape(jets);
+    }
     game.board.len()
 }
 
-fn part_2(directions: &str, r_cycle: usize, shapes: usize) -> usize {
-    let r_start = r_cycle * 10;
-    let start_len = play(directions, r_start);
-    let r_len = play(directions, r_start + r_cycle) - start_len;
-    let repeats = (shapes - r_start) / r_cycle;
-    let diff = play(directions, shapes - (repeats * r_cycle));
-    diff + repeats * r_len
+fn part_2(directions: &str, shapes: usize) -> usize {
+    let jets = directions.trim().as_bytes();
+    let mut game = Game::new(7);
+    let mut seen = HashMap::new();
+    let mut depth = 0;
+    for count in 1..=shapes {
+        let checked = game.drop_shape(jets);
+        // A repeat is safe only if every move since the earlier state
+        // depended on the captured rows or on rocks added afterwards.
+        if checked > depth {
+            depth = checked;
+            seen.clear();
+        }
+        let top = game
+            .board
+            .iter()
+            .take(depth)
+            .flatten()
+            .copied()
+            .collect_vec();
+        let state = (count % Shape::COUNT, game.jet_index, top);
+        let height = game.board.len();
+        if let Some((prev_count, prev_height)) = seen.insert(state, (count, height)) {
+            let period = count - prev_count;
+            let remaining = shapes - count;
+            let skipped = (remaining / period) * (height - prev_height);
+            for _ in 0..remaining % period {
+                game.drop_shape(jets);
+            }
+            return game.board.len() + skipped;
+        }
+    }
+    game.board.len()
 }
 
 #[aoc_tests]
@@ -255,17 +296,33 @@ mod tests {
 
     #[test]
     fn example_2() {
-        let r_cycle = 35; // Measured the repeats by hand //todo: automate
         let shapes = 1_000_000_000_000;
-        assert_eq!(part_2(EXAMPLE, r_cycle, shapes), 1_514_285_714_288);
+        assert_eq!(part_2(EXAMPLE, shapes), 1_514_285_714_288);
+        assert_eq!(part_2("<", shapes), 2_200_000_000_000);
+        assert_eq!(part_2(">", shapes), 2_600_000_000_000);
     }
 
     #[test]
-    #[ignore = "Wrong answer"]
+    fn example_cycle_detection() {
+        // Matching only the top row would skip a false cycle here.
+        assert_eq!(part_2(">><<", 33), 65);
+        assert_eq!(part_2("<<<<>", 1001), 2103);
+        for jets in ["<<<<>", "<<>><<>>", "<><><>>", EXAMPLE] {
+            for count in [0, 1, 35, 1001, 2022] {
+                assert_eq!(part_2(jets, count), play(jets, count), "{jets} {count}");
+            }
+        }
+    }
+
+    #[test]
     fn task_2() {
-        let r_cycle = 2778; // Measured the repeats by hand //todo: automate
+        let jets = read_input();
+        assert_eq!(part_2(&jets, 10_000), play(&jets, 10_000));
+
+        // Repeating the jet pattern changes its length but not the jet stream.
         let shapes = 1_000_000_000_000;
-        assert_eq!(part_2(&read_input(), r_cycle, shapes), 0);
-        todo!("This is not the right answer, but it's the right order of magnitude. I'm not sure what's wrong. :(")
+        let height = part_2(&jets, shapes);
+        assert_eq!(height, part_2(&jets.trim().repeat(2), shapes));
+        println!("Part 2: {height}");
     }
 }
